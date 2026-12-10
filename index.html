@@ -4890,7 +4890,9 @@
 
         if (element.tagName === "BUTTON") {
           element.addEventListener("click", () => {
-            window.location.href = AMAZON_URL;
+            window.setTimeout(() => {
+              window.open(AMAZON_URL, "_blank", "noopener,noreferrer");
+            }, 500);
           });
         }
 
@@ -4904,11 +4906,13 @@
         .querySelectorAll("[data-scroll-form]")
         .forEach(button => {
           button.addEventListener("click", () => {
-            window.open(
-              AMAZON_URL,
-              "_blank",
-              "noopener,noreferrer"
-            );
+            window.setTimeout(() => {
+              window.open(
+                AMAZON_URL,
+                "_blank",
+                "noopener,noreferrer"
+              );
+            }, 500);
           });
         });
         /* =========================
@@ -5029,5 +5033,32 @@
           });
   </script>
 
+<script id="rg-amazon-delay">
+  (function () {
+    const pendingLinks = new WeakSet();
+    document.addEventListener("click", function (event) {
+      const clicked = event.target instanceof Element ? event.target : null;
+      const link = clicked ? clicked.closest("a[href]") : null;
+      if (!link) return;
+
+      let destination;
+      try {
+        destination = new URL(link.href, window.location.href);
+      } catch (_) {
+        return;
+      }
+
+      if (!/(^|\.)amazon\.com$/i.test(destination.hostname)) return;
+      event.preventDefault();
+      if (pendingLinks.has(link)) return;
+
+      pendingLinks.add(link);
+      window.setTimeout(function () {
+        pendingLinks.delete(link);
+        window.open(destination.href, "_blank", "noopener,noreferrer");
+      }, 500);
+    }, true);
+  })();
+</script>
 </body>
 </html>
